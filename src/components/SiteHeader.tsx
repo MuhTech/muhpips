@@ -7,6 +7,7 @@ export function SiteHeader() {
   const { lang, setLang, t } = useLang();
   const [open, setOpen] = useState(false);
   const links = [
+    { to: "/bot", label: t("Trading Bot", "Bot ya Trading") },
     { to: "/courses", label: t("Courses", "Kozi") },
     { to: "/tools", label: t("Tools", "Zana") },
     { to: "/pricing", label: t("Pricing", "Bei") },
@@ -25,15 +26,21 @@ export function SiteHeader() {
           MUH<span className="text-gold">PIPS</span>
         </Link>
         <nav
-          className="hidden gap-6 text-sm text-muted-foreground md:flex"
+          className="hidden gap-5 text-sm text-muted-foreground lg:flex"
           aria-label={t("Main", "Kuu")}
         >
           {links.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="hover:text-foreground"
-              activeProps={{ className: "text-primary" }}
+              className={
+                l.to === "/bot"
+                  ? "rounded-full bg-gold px-3.5 py-2 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  : "hover:text-foreground"
+              }
+              activeProps={{
+                className: l.to === "/bot" ? "ring-2 ring-primary/50" : "text-primary",
+              }}
             >
               {l.label}
             </Link>
@@ -54,7 +61,7 @@ export function SiteHeader() {
           </div>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border text-muted-foreground hover:text-foreground md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border text-muted-foreground hover:text-foreground lg:hidden"
             aria-label={open ? t("Close menu", "Funga menyu") : t("Open menu", "Fungua menyu")}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -67,7 +74,7 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-nav"
-          className="grid gap-1 border-t px-5 py-3 text-sm md:hidden"
+          className="grid gap-1 border-t px-5 py-3 text-sm lg:hidden"
           aria-label={t("Mobile", "Simu")}
         >
           {links.map((l) => (
@@ -75,8 +82,14 @@ export function SiteHeader() {
               key={l.to}
               to={l.to}
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              activeProps={{ className: "bg-secondary text-primary" }}
+              className={
+                l.to === "/bot"
+                  ? "rounded-lg bg-gold px-3 py-2.5 font-semibold text-primary-foreground"
+                  : "rounded-lg px-3 py-2.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+              }
+              activeProps={{
+                className: l.to === "/bot" ? "ring-2 ring-primary/50" : "bg-secondary text-primary",
+              }}
             >
               {l.label}
             </Link>
