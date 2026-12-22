@@ -9,7 +9,7 @@
 MUHPIPS will use a hybrid architecture:
 
 - **Python quant engine:** market-data normalization, indicator calculations, strategy research, candidate signals, historical backtesting and analytics.
-- **API/orchestration service:** authenticated bridge pairing, signal distribution, configuration, audit events and dashboard-facing read models.
+- **API/orchestration service:** a standalone Python FastAPI service, separate from MUHPIPS's TanStack Start frontend server. It handles authenticated bridge pairing, signal distribution, configuration, audit events and dashboard-facing read models. Use Pydantic validation against the versioned JSON contract.
 - **MT5 Expert Advisor (EA):** the sole order-execution authority. It receives candidate signals, independently validates them, calculates volume, submits orders through MT5 and reconciles broker outcomes.
 - **MUHPIPS web app:** presents strategy configuration, broker diagnostics, risk, backtests, positions and audit history. The browser never connects directly to a broker terminal.
 
@@ -91,6 +91,8 @@ A bridge outage must not cause a queued signal to be executed after its expiry.
 
 ## 8. Persistence and audit
 
+Use durable PostgreSQL-compatible persistence as the system of record (Supabase Postgres when the MUHPIPS project database is configured). Keep a database-backed signal queue/outbox for the first deployment rather than introducing a second queue service before it is needed. Suggested records include users/tenants, bridge installations, broker profiles, symbol mappings, strategy versions, risk policies, candidate signals, signal deliveries, execution events, and audit events. Enforce tenant isolation and server-side authorization.
+
 Persist at least:
 
 - bridge installation and revocation state;
@@ -109,7 +111,7 @@ Database migrations remain subject to the repository's Lovable-managed database 
 
 ## 9. Deployment topology
 
-For the first release, the MT5 terminal and EA run on a user's Windows machine or controlled Windows VPS. Python and API services may be hosted separately. The browser only communicates with the authenticated API.
+For the first release, the MT5 terminal and EA run on a user's Windows machine or controlled Windows VPS. Python and API services may be hosted separately. The browser only communicates with the authenticated API. Website users authenticate with the existing website identity provider (Supabase JWT when configured); MT5 terminals use a separate per-installation bridge credential. Never reuse a user session token as an EA credential.
 
 The EA must display bridge status, last successful poll, account mode, broker server, symbol diagnostics and the current safety-lock state inside MT5 and report a safe subset to the dashboard.
 
