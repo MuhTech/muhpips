@@ -17,7 +17,7 @@ Initial API surface:
 | POST | `/v1/mt5/bridge/diagnostics` | Report terminal, account-mode and symbol compatibility diagnostics |
 | POST | `/v1/mt5/bridge/pair` | Exchange a one-time pairing code for a bridge credential (pairing flow only) |
 
-All endpoints require TLS. The API must reject expired credentials and revoked bridge IDs. Credentials must be unique per terminal installation and rotatable. Broker passwords are never sent to the API.
+All endpoints require TLS. The API must reject expired credentials and revoked bridge IDs. Credentials must be unique per terminal installation and rotatable. Broker passwords are never sent to the API. MQL5 `WebRequest()` is synchronous, must be called only by an EA or script, requires the API origin in MT5's allowed URL list, and is not executed in Strategy Tester. Use a bounded timeout from `OnTimer()` rather than placing network calls in `OnTick()`; test network transport in a separate demo-terminal forward test. See the [MetaQuotes reference](https://www.mql5.com/en/docs/network/webrequest) and [tester limitations](https://www.mql5.com/en/docs/runtime/testing).
 
 ## 2. Poll request
 
@@ -130,7 +130,7 @@ candidate
             -> failed
 ```
 
-Transitions must be monotonic and validated server-side. A duplicate event is idempotently acknowledged without repeating an order. An expired, rejected, failed or already-consumed signal is never re-queued for execution.
+The EA's internal signal state must not regress, but trade-transaction callbacks can arrive in multiple stages and their arrival order is not guaranteed. The API must deduplicate by `event_id`, retain source timestamps/identifiers, and reconcile apparent out-of-order events against current orders, positions and deal history. Do not assume one trade request produces one callback or one fill. A duplicate event is idempotently acknowledged without repeating an order. An expired, rejected, failed or already-consumed signal is never re-queued for execution. See the [MetaQuotes OnTradeTransaction reference](https://www.mql5.com/en/docs/event_handlers/ontradetransaction).
 
 ## 7. EA local processing order
 
@@ -148,7 +148,7 @@ Transitions must be monotonic and validated server-side. A duplicate event is id
 12. Submit through the EA's MQL5 trade component with a stable magic number and traceable order comment.
 13. Capture the trade result and retcode. Do not treat a successful function return alone as proof of a fill.
 14. Reconcile fills and positions from trade transactions and account history.
-15. Send events to the API. Retain unsent events locally for retry without repeating execution.
+15. Keep `OnTradeTransaction()` lightweight: capture transaction identifiers/data into a local outbox and return promptly. Send events to the API from the timer/polling path. Retain unsent events locally for retry without repeating execution.
 
 ## 8. Idempotency and restart recovery
 
