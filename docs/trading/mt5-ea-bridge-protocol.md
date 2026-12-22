@@ -88,9 +88,9 @@ Each candidate signal must conform to `trading/contracts/signal.v1.schema.json`.
 - `market.canonical_symbol` is the strategy-facing instrument ID. The EA resolves it using its verified mapping table.
 - `execution.side` is `buy` or `sell`. Initial release supports market entry only.
 - `stop_loss` is mandatory. Missing or invalid stop-loss values are rejected.
-- `take_profit` may be null only when the approved strategy explicitly permits it; the initial safety profile should require it.
+- `take_profit` is mandatory and must be a positive price. The v1 schema rejects null values; strategies without a target need a separately reviewed future contract version.
 - The signal does not contain a lot size. The EA calculates volume from its own live account and symbol data.
-- `risk.max_risk_pct` is an upper bound requested by the strategy. The EA applies the lower of this value and its local hard cap.
+- `risk.max_risk_pct` is expressed in percentage points (for example, `0.5` means 0.5% of equity), not as a decimal fraction. It is an upper bound requested by the strategy; the EA applies the lower of this value and its local hard cap.
 - `filters.max_spread_points` and `filters.max_deviation_points` are ceilings, not suggestions.
 
 ## 5. Event acknowledgement
