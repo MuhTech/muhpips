@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies and build output
 node_modules
 dist
 dist-ssr
@@ -14,7 +15,22 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.sample
 *.local
+
+# MT5 bridge runtime state and Python artifacts
+.bridge_state.json
+**/.bridge_state.json
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 
 # Wrangler / Cloudflare
 .wrangler/

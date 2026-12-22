@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://muhpips.com/schemas/trading/signal.v1.schema.json",
+  "title": "MUHPIPS Candidate Trading Signal v1",
+  "description": "A strategy candidate for independent validation by the MT5 EA. This is not an executable broker order and intentionally contains no volume field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "signal_id",
+    "issued_at",
+    "expires_at",
+    "strategy",
+    "market",
+    "execution",
+    "risk",
+    "filters"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "signal_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "artifact_sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_class",
+        "canonical_symbol",
+        "timeframe"
+      ],
+      "properties": {
+        "asset_class": {
+          "enum": [
+            "metal",
+            "forex",
+            "crypto",
+            "index",
+            "stock"
+          ]
+        },
+        "canonical_symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "timeframe": {
+          "enum": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M10",
+            "M12",
+            "M15",
+            "M20",
+            "M30",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H6",
+            "H8",
+            "H12",
+            "D1",
+            "W1",
+            "MN1"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "order_type",
+        "reference_price",
+        "stop_loss",
+        "take_profit"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "buy",
+            "sell"
+          ]
+        },
+        "order_type": {
+          "const": "market"
+        },
+        "reference_price": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stop_loss": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "take_profit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_risk_pct",
+        "risk_basis"
+      ],
+      "properties": {
+        "max_risk_pct": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.5,
+          "description": "Percent points: 0.5 means 0.5% of account equity. This is a signal-side upper bound, never an instruction to exceed the EA's local hard cap."
+        },
+        "risk_basis": {
+          "const": "equity"
+        }
+      }
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_spread_points",
+        "max_deviation_points",
+        "min_reward_risk"
+      ],
+      "properties": {
+        "max_spread_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "max_deviation_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "min_reward_risk": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "setup_id": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "reason_codes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 240
+        }
+      }
+    }
+  }
+}
