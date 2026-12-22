@@ -23,10 +23,10 @@ The Python service must never submit broker orders. The EA must never accept an 
 4. The EA polls the API over outbound HTTPS using MT5 `WebRequest()`.
 5. The EA validates the message, resolves the canonical symbol to an explicitly verified broker symbol, checks the terminal/account state and independently calculates permitted volume.
 6. The EA either records a rejection with a reason code or submits an order using the MQL5 trade API.
-7. Trade transactions, fills, position changes and closes are reconciled into an append-only execution event stream.
+7. Trade transactions, fills, position changes and closes are captured by a lightweight `OnTradeTransaction()` handler and reconciled into an append-only execution event stream. MT5 may report one order through multiple transaction events, and callback arrival order is not guaranteed, so use identifiers and broker-state reconciliation rather than assuming one callback equals one fill.
 8. The dashboard reads persisted status and analytics. It does not infer fills from signals.
 
-The EA uses an outbound polling model. No inbound port is opened on the user's computer, and the API cannot execute arbitrary code on the terminal.
+The EA uses an outbound polling model. No inbound port is opened on the user's computer, and the API cannot execute arbitrary code on the terminal. MQL5 `WebRequest()` is synchronous and is not executed by Strategy Tester: call it from a bounded `OnTimer()` polling path (not `OnTick()`), use a short timeout, and test the HTTP bridge separately on an MT5 demo terminal. Strategy Tester runs must use an offline signal/transport fixture. See the [MetaQuotes WebRequest reference](https://www.mql5.com/en/docs/network/webrequest) and [Strategy Tester limitations](https://www.mql5.com/en/docs/runtime/testing).
 
 ## 3. Component boundaries
 
