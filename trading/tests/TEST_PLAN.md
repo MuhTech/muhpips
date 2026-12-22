@@ -38,6 +38,8 @@ Test long and short positions over FX, metals, crypto, indices and stocks using 
 - Duplicate event delivery is idempotently acknowledged.
 - API outage followed by reconnection.
 - EA terminal restart with pending and uncertain signals.
+- Use a mock/offline transport fixture for Strategy Tester runs because MQL5 `WebRequest()` is not executed by Strategy Tester.
+- Verify actual HTTPS polling separately on an MT5 demo terminal, including the configured WebRequest URL allowlist, synchronous timeout and retry/backoff behaviour.
 - Server timeout after order submission followed by successful broker reconciliation.
 - Signal expires while offline and is not executed on reconnect.
 - Unsent execution events are retried without repeating an order.
@@ -50,6 +52,7 @@ Test long and short positions over FX, metals, crypto, indices and stocks using 
 - Market order accepted, rejected and partially filled.
 - Stop-loss and take-profit placed correctly.
 - Trade transaction lifecycle and close reconciliation.
+- Simulate multiple and out-of-order `OnTradeTransaction()` notifications; ensure identifiers and history reconciliation produce one consistent order/position state.
 - Spread widening and slippage limit.
 - Disconnection during poll and during order-state reporting.
 - EA restart with open positions.
